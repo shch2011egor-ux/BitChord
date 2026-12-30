@@ -44,7 +44,7 @@ object AddonUrlCodec {
      * The base URL inside [raw], or null when [raw] is not an encoded share.
      *
      * Accepts base64url and standard base64, with or without padding or
-     * whitespace, with or without the `bitchord-addon://` prefix, plus plain
+     * whitespace, with an optional `astromusic-addon://` or legacy `bitchord-addon://` prefix, plus plain
      * `{"url":"..."}` JSON pasted directly. Anything that is already a plain
      * URL returns null — it needs no decoding. Only `http(s)` results are
      * returned; anything else is treated as not-a-share.
