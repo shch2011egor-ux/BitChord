@@ -274,6 +274,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
+                    android:scheme="astromusic"
+                    android:host="party" />
+                <data
                     android:scheme="bitchord"
                     android:host="party" />
             </intent-filter>

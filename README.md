@@ -1,40 +1,22 @@
 <div align="center">
 
-<br/>
-<br/>
+<img src="Logo.png" alt="astroMusic" width="136" />
 
-<img src="Logo.png" alt="BitChord app icon" width="200" />
+# astroMusic
 
-# BitChord
+Android music player · 0.1.0
 
-### Aesthetic YouTube Music Client
-
-<br/>
-
-[![Latest release](https://img.shields.io/github/v/release/TeamBitChord/BitChord?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord/releases)
-[![License](https://img.shields.io/github/license/TeamBitChord/BitChord?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/TeamBitChord/BitChord/total?style=for-the-badge&labelColor=0d1117)](https://github.com/TeamBitChord/BitChord/releases)
-[![Listening now](https://api.bitchord.kushagrasingh.in/api/stats/live/badge.svg)](https://api.bitchord.kushagrasingh.in/api/stats/live)
-
-<br/>
-
-[**Download**](#download) · [**Features**](#features) · [**Contributing**](#contributing) · [**Support**](#support) · [**Disclaimer**](#disclaimer)
-
-<br/>
-
-<a href="https://fmhy.net/mobile#youtube-music" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/fmhy/cozy.svg" alt="Featured on FMHY" height="55"/></a>
-<a href="https://trendshift.io/repositories/177639?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-177639" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/177639" alt="TeamBitChord%2FBitChord | Trendshift" width="250" height="55"/></a>
+[Features](#features) · [Android](#download) · [TV](tv/README.md) · [Wear OS](wearos/README.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
-> [!IMPORTANT]
-> BitChord is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
+astroMusic is a fork of [BitChord](https://github.com/TeamBitChord/BitChord) by TeamBitChord and its contributors. The Android app uses package `com.astro.music`. It installs separately from BitChord. This fork is independent of Google and YouTube.
 
----
+The **astro** wordmark uses [Unbounded](https://github.com/googlefonts/unbounded) Bold by the Unbounded Project Authors, distributed under the [SIL Open Font License 1.1](licenses/Unbounded-OFL.txt). The project retains the [GPL-3.0 license](LICENSE) and [native component credits](native/third_party/README.md).
 
 <div align="center">
 
-<img src="Banner.png" alt="BitChord banner" width="100%" />
+<img src="Banner.png" alt="astroMusic banner" width="100%" />
 
 <h1><a id="features"></a>Features</h1>
 
@@ -90,9 +72,15 @@
 
 <h1><a id="download"></a>Download</h1>
 
-<a href="https://github.com/TeamBitChord/BitChord/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download for Android" height="55"/></a>
+Check the [fork releases](https://github.com/shch2011egor-ux/BitChord/releases) for published builds. To build locally, use JDK 17, Android SDK 37 and 36, and the included Gradle wrapper.
 
-Grab the latest signed APK from the [Releases](https://github.com/TeamBitChord/BitChord/releases) page. Sideloading requires enabling "Install unknown apps" for whichever app you download it with.
+```sh
+bash gradlew :app:assembleProdDebug
+# If SDK 37 was installed as platforms/android-37.0, use this command instead.
+bash gradlew -I tools/android-37.0.gradle :app:assembleProdDebug
+```
+
+The phone and watch must use the same flavor and signing certificate. Desktop support is provided by a separate project.
 
 On Windows, macOS, Linux or the web? Get **[BitChord for PC](https://github.com/TeamBitChord/BitChord-PC)**.
 
@@ -105,11 +93,11 @@ On Windows, macOS, Linux or the web? Get **[BitChord for PC](https://github.com/
 
 <h1><a id="contributing"></a>Contributing</h1>
 
-We welcome contributions to BitChord! Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a Pull Request.
+We welcome contributions to astroMusic! Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a Pull Request.
 
 [**Contributing Guide**](CONTRIBUTING.md) · [**Code of Conduct**](CODE_OF_CONDUCT.md) · [**Maintainers**](MAINTAINERS.md) · [**Additional Docs**](ADDITIONAL.md)
 
-### Thanks to all contributors ❤
+### Thanks to the original BitChord contributors ❤
 
 <a href="https://github.com/TeamBitChord/BitChord/graphs/contributors">
   <img src="https://raw.githubusercontent.com/TeamBitChord/BitChord/contributors/contributors.svg" />
@@ -123,7 +111,7 @@ We welcome contributions to BitChord! Please review our [Contributing Guide](CON
 
 <h1><a id="support"></a>Support</h1>
 
-BitChord is free and always will be — if it's earned a spot in your rotation, you can chip in here:
+These donation links support the original BitChord developer.
 
 <a href="https://ko-fi.com/kushagrasinghx" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/kofi-singular-alt/cozy.svg" alt="Support me on Ko-fi" height="55"/></a>
 <a href="https://paypal.me/kuxhagrasingh" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/paypal-plural/cozy.svg" alt="Support us on PayPal" height="55"/></a>
@@ -139,12 +127,12 @@ BitChord is free and always will be — if it's earned a spot in your rotation, 
 
 <h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
 
-BitChord is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
+astroMusic is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
 
-* **No Media Hosting:** BitChord does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
+* **No Media Hosting:** astroMusic does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
 * **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.
-* **No Ad-Blocking Guarantee:** While BitChord focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
-* **Copyleft:** BitChord is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license.
+* **No Ad-Blocking Guarantee:** While astroMusic focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
+* **Copyleft:** astroMusic is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license.
 
 </div>
 

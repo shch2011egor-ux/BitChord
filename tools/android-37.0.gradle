@@ -1,0 +1,9 @@
+// Optional Gradle init script for SDK installations that only have platforms/android-37.0.
+// Use with -I tools/android-37.0.gradle. Leave API 36 modules on their own SDK.
+allprojects { project ->
+    project.pluginManager.withPlugin("com.android.application") {
+        project.androidComponents.finalizeDsl { dsl ->
+            if (dsl.compileSdk == 37) dsl.compileSdkVersion("android-37.0")
+        }
+    }
+}
