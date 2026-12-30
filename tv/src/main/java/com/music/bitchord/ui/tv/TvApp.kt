@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.tv
 
+import androidx.compose.ui.unit.sp
+import com.music.bitchord.ui.theme.AstroWordmark
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -559,15 +561,7 @@ private fun TvTopBar(
             .padding(top = 18.dp, start = 38.dp, end = 38.dp),
     ) {
         // The mark only, as the phone's Home heading shows it.
-        Icon(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = "astroMusic",
-            tint = TvGlass.TextPrimary,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .height(21.dp)
-                .aspectRatio(730f / 484f),
-        )
+        AstroWordmark(Modifier.align(Alignment.CenterStart), size = 19.sp, color = TvGlass.TextPrimary)
         TvAvatarButton(
             imageUrl = if (signedIn) avatarUrl else null,
             onClick = onOpenAccount,
