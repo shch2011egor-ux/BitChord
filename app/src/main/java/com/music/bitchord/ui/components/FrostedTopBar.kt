@@ -159,6 +159,7 @@ fun FrostedTopBar(
     transparentBackdrop: Boolean = false,
     /** Circular back surface and no collapsing title, for artwork-led pages. */
     artworkPageChrome: Boolean = false,
+    overAlbumArtwork: Boolean = false,
     /** Source sampled by floating top-bar surfaces when liquid glass is off. */
     backButtonHazeState: HazeState? = null,
     trailingTitle: String? = null,
@@ -177,6 +178,12 @@ fun FrostedTopBar(
     actions: @Composable () -> Unit = {},
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    // Bound the contrast against even a white or black sleeve. Only tint the control itself.
+    val controlTint = if (!overAlbumArtwork) null else if (glassContentColor() == Color.White) {
+        Color(0xFF121212).copy(alpha = 0.62f)
+    } else {
+        Color(0xFFFAFAFA).copy(alpha = 0.56f)
+    }
     val useFloatingChrome = artworkPageChrome ||
         (LocalLiquidGlassEnabled.current && isGlassSupported())
     val titleAlpha by animateFloatAsState(
@@ -242,6 +249,7 @@ fun FrostedTopBar(
                 if (useFloatingChrome) {
                     ArtworkPageBackButton(
                         onClick = onBack,
+                        surfaceTint = controlTint,
                         hazeState = backButtonHazeState,
                         // The surface edge aligns with the floating navbar. The
                         // padding belongs outside the circle; its icon remains
@@ -285,7 +293,7 @@ fun FrostedTopBar(
                     Spacer(Modifier.width(ACCESSORY_GAP))
                 }
                 if (useFloatingChrome) {
-                    ArtworkPageActions(hazeState = backButtonHazeState, content = actions)
+                    ArtworkPageActions(hazeState = backButtonHazeState, surfaceTint = controlTint, content = actions)
                 } else {
                     actions()
                 }
@@ -300,6 +308,7 @@ fun FrostedTopBar(
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun ArtworkPageBackButton(
+    surfaceTint: Color?,
     onClick: () -> Unit,
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
@@ -317,7 +326,7 @@ private fun ArtworkPageBackButton(
         onClick = onClick,
         modifier = modifier
             .size(TOP_CONTROL_SIZE)
-            .then(artworkPageSurface(shape = shape, hazeState = hazeState)),
+            .then(artworkPageSurface(surfaceTint = surfaceTint, shape = shape, hazeState = hazeState)),
     ) {
         Icon(
             SfIcons.ArrowBack,
@@ -330,13 +339,14 @@ private fun ArtworkPageBackButton(
 /** One shared pill for every action at the right of a floating top bar. */
 @Composable
 private fun ArtworkPageActions(
+    surfaceTint: Color?,
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     ActionsRow(
         modifier = modifier
-            .then(artworkPageSurface(shape = CircleShape, hazeState = hazeState))
+            .then(artworkPageSurface(surfaceTint = surfaceTint, shape = CircleShape, hazeState = hazeState))
             // Keep the right edge fixed while a new action opens room to its
             // left. The surface itself therefore grows instead of jumping to
             // its new width in a single frame.
@@ -438,6 +448,7 @@ private fun Modifier.artworkActionEdgePadding(): Modifier = layout { measurable,
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun artworkPageSurface(
+    surfaceTint: Color?,
     shape: CornerBasedShape,
     hazeState: HazeState?,
 ): Modifier {
@@ -449,7 +460,7 @@ private fun artworkPageSurface(
         .clip(shape)
         .then(
             when {
-                useLiquidGlass -> Modifier.liquidGlass(shape)
+                useLiquidGlass -> Modifier.liquidGlass(shape, surfaceTint = surfaceTint)
                 reduceDynamicBlur || hazeState == null -> Modifier.background(container)
                 else -> Modifier.optimizedHazeEffect(
                     state = hazeState,

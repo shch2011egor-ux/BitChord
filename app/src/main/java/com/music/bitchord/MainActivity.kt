@@ -175,6 +175,7 @@ import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.ui.components.AccountProfileSelector
 import com.music.bitchord.ui.components.DacVolumeHud
 import com.music.bitchord.ui.components.DacVolumeKeys
+import com.music.bitchord.ui.components.albumEdgeAlpha
 import com.music.bitchord.ui.components.LocalSettingsHeading
 import com.music.bitchord.ui.components.SettingsHeadingState
 import com.music.bitchord.ui.components.LocalPlayingBarsMotion
@@ -3146,6 +3147,7 @@ private fun BitChordApp(
                     .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
             ) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
+                    val albumArtworkBottom = remember(detailListState) { mutableIntStateOf(0) }
                     val settingsHeading = remember(visibleEntry?.id) {
                         if (route == AppRoute.Settings || route is AppRoute.SettingsSection ||
                             route is AppRoute.SettingsChoice
@@ -3600,6 +3602,9 @@ private fun BitChordApp(
                                     currentSong = player.song,
                                     isPlaying = player.isPlaying,
                                     listState = pageDetailListState,
+                                    onArtworkMeasured = { bottom ->
+                                        if (pageDetailListState === detailListState) albumArtworkBottom.intValue = bottom
+                                    },
                                     activeShelf = detailActiveShelf,
                                     onActiveShelfChange = { shelf ->
                                         if (shelf != null) navigator.push(AppRoute.ArtistShelf(page.browseId, shelf))
@@ -4127,13 +4132,22 @@ private fun BitChordApp(
                         ?.takeIf { isDetailVisible && it.type == BrowseType.ARTIST }
                         ?.let { detailListStates.getOrPut(it.browseId) { LazyListState() } }
                     val homeHeadingVisible = route == null && detail == null && selectedTab == TAB_HOME
-                    val headerListState = artistListState ?: homeListState.takeIf { homeHeadingVisible }
+                    val albumVisible = isDetailVisible && detail?.type == BrowseType.ALBUM
+                    val barHeightPx = with(LocalDensity.current) { topBarHeight().toPx() }
+                    val headerListState = when {
+                        albumVisible -> detailListState
+                        homeHeadingVisible -> homeListState
+                        else -> artistListState
+                    }
                     val fadeStart = if (artistListState != null) TOP_FADE_START else 0f
                     val fadeRamp = if (artistListState != null) TOP_FADE_RAMP else 1f
-                    val topFadeAlpha by remember(headerListState, fadeStart, fadeRamp) {
+                    val topFadeAlpha by remember(headerListState, fadeStart, fadeRamp, albumVisible, barHeightPx, albumArtworkBottom) {
                         derivedStateOf {
                             val list = headerListState ?: return@derivedStateOf 1f
                             if (list.firstVisibleItemIndex > 0) return@derivedStateOf 1f
+                            if (albumVisible) return@derivedStateOf albumEdgeAlpha(
+                                albumArtworkBottom.intValue, list.firstVisibleItemScrollOffset, barHeightPx,
+                            )
                             val header = list.layoutInfo.visibleItemsInfo
                                 .firstOrNull { it.index == 0 }?.size?.toFloat()
                                 ?: return@derivedStateOf 0f
@@ -4195,6 +4209,7 @@ private fun BitChordApp(
                         // circles over the shared gradient — no full-width pane.
                         transparentBackdrop = true,
                         artworkPageChrome = true,
+                        overAlbumArtwork = albumVisible,
                         backButtonHazeState = hazeState,
                         trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,
                         // Search has no large in-list header to hand the title back to —

@@ -92,6 +92,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -315,6 +316,7 @@ fun DetailScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
+    onArtworkMeasured: (Int) -> Unit = {},
     activeShelf: HomeShelf? = null,
     onActiveShelfChange: (HomeShelf?) -> Unit = {},
     /**
@@ -601,6 +603,7 @@ fun DetailScreen(
                         page = page,
                         palette = palette,
                         sleeveSize = sleeveSize,
+                        onArtworkMeasured = onArtworkMeasured,
                         fullBleed = fullBleedSleeve,
                         canvas = visibleCanvas,
                         songs = songs,
@@ -926,6 +929,7 @@ private fun ReleaseHeader(
     page: DetailPage,
     palette: ArtworkPalette,
     sleeveSize: Dp,
+    onArtworkMeasured: (Int) -> Unit,
     /**
      * Runs the sleeve the page's width off the top of the screen, dissolving
      * into the page colour like the player's banner, in place of the framed
@@ -950,12 +954,16 @@ private fun ReleaseHeader(
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
     val bleed = fullBleed && page.thumbnailUrl != null && !artFailed
+    val inset = if (bleed) 0.dp else topBarContentPadding()
+    val insetPx = with(LocalDensity.current) { inset.roundToPx() }
+    // Report the drawing height before the full-bleed title overlap shortens the layout.
+    val measureArtwork = Modifier.onSizeChanged { onArtworkMeasured(insetPx + it.height) }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             // Clear of the floating bar, which only a full-bleed sleeve runs under.
-            .padding(top = if (bleed) 0.dp else topBarContentPadding(), bottom = 18.dp),
+            .padding(top = inset, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (bleed) {
@@ -970,7 +978,8 @@ private fun ReleaseHeader(
                         val height = (placeable.height - FULL_BLEED_TITLE_OVERLAP.roundToPx()).coerceAtLeast(0)
                         layout(placeable.width, height) { placeable.place(0, 0) }
                     }
-                    .aspectRatio(1f),
+                    .aspectRatio(1f)
+                    .then(measureArtwork),
             ) {
                 var canvasCover by remember(canvas) { mutableStateOf(0f) }
                 AsyncImage(
@@ -1021,6 +1030,7 @@ private fun ReleaseHeader(
         } else Box(
             Modifier
                 .size(sleeveSize)
+                .then(measureArtwork)
                 .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
                 .background(palette.elevated)
                 .thumbnailBorder(SLEEVE_SHAPE),
