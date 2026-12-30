@@ -54,7 +54,7 @@ object AddonUrlCodec {
         if (trimmed.isEmpty()) return null
         if (trimmed.startsWith("{")) return urlFromJson(trimmed)
         var working = trimmed
-        if (working.startsWith("bitchord", ignoreCase = true) && working.contains("://")) {
+        if ((working.startsWith("bitchord", ignoreCase = true) || working.startsWith("astromusic-addon://", ignoreCase = true)) && working.contains("://")) {
             // A share link may arrive as scheme#blob or scheme?c=blob.
             working = working.substringAfter("://").substringAfterLast('#')
             if (working.contains('?')) working = working.substringAfter('=')

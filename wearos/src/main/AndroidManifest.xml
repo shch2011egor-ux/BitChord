@@ -63,7 +63,7 @@
                 <data
                     android:host="${applicationId}"
                     android:path="/update"
-                    android:scheme="bitchord-wear" />
+                    android:scheme="astromusic-wear" />
             </intent-filter>
         </activity>
 

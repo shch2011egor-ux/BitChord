@@ -16,7 +16,7 @@ plugins {
  *
  * It has to share the phone app's application id *and* signing key, because the
  * Wearable Data Layer only delivers between apps that match on both. So:
- *   dev  -> com.dev.bitchord   pairs only with the phone's dev build
+ *   dev  -> com.astro.music.dev   pairs only with the phone's dev build
  *   prod -> com.music.bitchord pairs only with the phone's prod build
  * and each build type is signed exactly the way the phone's is (debug key for
  * debug, the release keystore for release), so a watch build pairs with the
@@ -54,11 +54,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.astro.music.dev"
-            resValue("string", "app_name", "BitChord Dev")
+            resValue("string", "app_name", "astroMusic Dev")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "BitChord")
+            resValue("string", "app_name", "astroMusic")
         }
     }
 
@@ -136,10 +136,10 @@ kotlin {
     }
 }
 
-// Named after the phone APKs (BitChord-v1.8.apk) but with their own prefix, so
-// the phone's updater — which only takes assets starting "BitChord-" — can never
+// Named after the phone APKs (astroMusic-v1.8.apk) but with their own prefix, so
+// the phone's updater — which only takes assets starting "astroMusic-" — can never
 // pick a watch APK by mistake.
-base.archivesName.set("BitChordWear")
+base.archivesName.set("astroMusicWear")
 
 dependencies {
     implementation("androidx.wear.compose:compose-material3:1.6.2")

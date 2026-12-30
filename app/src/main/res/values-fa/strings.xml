@@ -384,7 +384,7 @@
     <string name="lock_screen_player_permission">اجازهٔ دسترسی</string>
     <string name="lock_screen_player_permission_subtitle">برای نمایش هنگام خاموش شدن صفحه، به مجوز «نمایش روی برنامه‌های دیگر» نیاز دارد</string>
     <string name="lock_screen_flashlight">چراغ‌قوه</string>
-    <string name="lock_screen_open_app">باز کردن BitChord</string>
+    <string name="lock_screen_open_app">باز کردن astroMusic</string>
     <string name="lock_screen">صفحهٔ قفل</string>
     <string name="lock_screen_footer">پخش‌کننده به‌جای جایگزین کردن صفحهٔ قفل گوشی، روی آن قرار می‌گیرد، بنابراین پین، الگو و اثر انگشت شما همچنان از گوشی محافظت می‌کنند. برای رسیدن به آن، به بالا بکشید یا «بازگشت» را بزنید.</string>
     <string name="lock_screen_when_paused">نمایش هنگام توقف</string>
@@ -397,7 +397,7 @@
     <string name="lock_screen_animated_artwork_subtitle">Canvas و جلدهای متحرک را روی صفحهٔ قفل پخش می‌کند. Spotify Canvas کل صفحه را پر می‌کند</string>
     <string name="lock_screen_tall_artwork">جلد بلند</string>
     <string name="lock_screen_tall_artwork_subtitle">جلدهای ثابت را به‌جای مربع، در قاب بلند ۳:۴ برش می‌دهد</string>
-    <string name="lock_screen_quick_actions">دکمه‌های چراغ‌قوه و BitChord</string>
+    <string name="lock_screen_quick_actions">دکمه‌های چراغ‌قوه و astroMusic</string>
     <string name="lock_screen_quick_actions_subtitle">دو دکمهٔ گرد زیر پخش‌کننده: چراغ‌قوه، و دکمه‌ای که قفل را باز می‌کند و برنامه را باز می‌کند</string>
     <string name="lock_screen_keep_awake">روشن نگه داشتن صفحه</string>
     <string name="lock_screen_keep_awake_subtitle">تا وقتی پخش‌کننده نمایش داده می‌شود، از خاموش شدن صفحه جلوگیری می‌کند. باتری بیشتری مصرف می‌کند</string>

@@ -77,11 +77,11 @@ class JamInviteLinkTest {
     @Test
     fun `builds custom scheme URL`() {
         assertEquals(
-            "bitchord://party/ABC123?server=https%3A%2F%2Fmy-party.onrender.com",
+            "astromusic://party/ABC123?server=https%3A%2F%2Fmy-party.onrender.com",
             JamInviteLink.schemeUrl("abc123", "https://my-party.onrender.com"),
         )
         assertEquals(
-            "bitchord://party/ABC123",
+            "astromusic://party/ABC123",
             JamInviteLink.schemeUrl("abc123", null),
         )
     }
@@ -96,6 +96,7 @@ class JamInviteLinkTest {
     @Test
     fun `parses custom scheme invite without server`() {
         val invite = JamInviteLink.parseInvite("bitchord://party/XYZ789")
+        assertEquals(invite, JamInviteLink.parseInvite(JamInviteLink.schemeUrl("xyz789")))
         assertEquals("XYZ789", invite?.code)
         assertNull(invite?.serverUrl)
     }
