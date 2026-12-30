@@ -2,6 +2,9 @@ package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.components.trackArtSize
 import com.music.bitchord.ui.components.contextClick
+import androidx.compose.animation.core.tween
+import com.music.bitchord.ui.theme.AstroWordmark
+import com.music.bitchord.ui.theme.astroHeading
 import com.music.bitchord.ui.AppUi
 import com.music.bitchord.sharedui.resources.*
 import org.jetbrains.compose.resources.painterResource
@@ -124,7 +127,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.launch
 
 /** How far the Listen now heading and feed sit above the shared top inset. */
-private val HOME_TITLE_LIFT = 28.dp
+private val HOME_TITLE_LIFT = 12.dp
+private val ShelfArtworkShape = RoundedCornerShape(16.dp)
+private val ShelfSpacing = 14.dp
 
 private const val RECENTS_TITLE = "Recents"
 private const val RECENT_TRACKS_PER_COLUMN = 4
@@ -261,7 +266,7 @@ fun HomeScreen(
             },
         ) {
             if (title != null) {
-                item { HomeTitle(title, replayYear, onSantaCapTap = capTap) }
+                item { HomeTitle(replayYear, onSantaCapTap = capTap) }
             }
             if (!signedIn && onSignIn != null) {
                 item {
@@ -407,8 +412,8 @@ private fun HomeChipRow(
 @Composable
 private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val fill by animateColorAsState(if (selected) ink else ink.copy(alpha = CHIP_FILL_ALPHA), label = "chipFill")
-    val label by animateColorAsState(if (selected) MaterialTheme.colorScheme.surface else ink, label = "chipLabel")
+    val fill by animateColorAsState(if (selected) ink else ink.copy(alpha = CHIP_FILL_ALPHA), animationSpec = tween(210), label = "chipFill")
+    val label by animateColorAsState(if (selected) MaterialTheme.colorScheme.surface else ink, animationSpec = tween(210), label = "chipLabel")
     Box(
         modifier = Modifier
             .height(CHIP_HEIGHT)
@@ -428,7 +433,7 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
 }
 
 /** Same pill as Library's Playlists / Albums / Artists chips. */
-private val CHIP_HEIGHT = 34.dp
+private val CHIP_HEIGHT = 38.dp
 private val CHIP_SPACING = 8.dp
 /** The unselected chip's fill: the page's ink, faint enough to sit on the backdrop. */
 private const val CHIP_FILL_ALPHA = 0.1f
@@ -572,7 +577,7 @@ private fun RecentShelf(
             val columnWidth = trackColumnWidth(maxWidth)
             ShelfRow(
                 contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(ShelfSpacing),
             ) {
                 items(shelf.items.chunked(RECENT_TRACKS_PER_COLUMN)) { column ->
                     Column(Modifier.width(columnWidth)) {
@@ -596,14 +601,14 @@ private fun RecentShelf(
 private fun RecentSectionHeader(title: String, subtitle: String) {
     Column(
         modifier = Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
+            .padding(horizontal = PAGE_GUTTER, vertical = 12.dp)
             .fillMaxWidth(),
     ) {
         Text(
             text = title,
             style = largeSectionTitleStyle(),
             color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (SHOW_HOME_SECTION_SUBTITLES && subtitle.isNotBlank()) {
@@ -709,14 +714,12 @@ fun CompactTrackRow(
  */
 @Composable
 private fun HomeTitle(
-    title: String,
     replayYear: ReplayYearBadge? = null,
     /** The Santa cap is worn, and this is its tap. Null for no cap. */
     onSantaCapTap: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val style = MaterialTheme.typography.displayLarge
-    val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
+    val logoHeight = with(LocalDensity.current) { 38.sp.toDp() }
     // The cap's brim rests along the wordmark's whole top stroke; the rest of
     // it rises above the mark, so the heading makes room for it.
     val capWidth = logoHeight * LOGO_ASPECT * (CAP_BRIM_TO_LOGO / CAP_BRIM_WIDTH)
@@ -751,8 +754,7 @@ private fun HomeTitle(
             // the mark, overflows it without moving anything in the row.
             Box(
                 modifier = Modifier
-                    .height(logoHeight)
-                    .aspectRatio(LOGO_ASPECT)
+                    .weight(1f, fill = false)
                     .then(
                         if (capTap != null) {
                             Modifier.clickable(
@@ -765,12 +767,7 @@ private fun HomeTitle(
                         },
                     ),
             ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_logo),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                AstroWordmark()
                 if (capTap != null) {
                     val label = stringResource(Res.string.santa_cap_play)
                     SantaCap(
@@ -796,30 +793,21 @@ private fun HomeTitle(
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
             }
         }
-        // "Listen now" is hidden for now; the wordmark above stays.
-        // Text(
-        //     text = title,
-        //     style = style,
-        //     color = MaterialTheme.colorScheme.onBackground,
-        // )
     }
 }
 
-/** The wordmark's height against the heading's font size. */
-private const val LOGO_TO_FONT = 0.9f
-
-/** ic_logo's viewport, 730 x 484. */
-private const val LOGO_ASPECT = 730f / 484f
+/** Width relative to line height, only used for positioning the seasonal cap. */
+private const val LOGO_ASPECT = 2.45f
 
 /** The Santa cap's brim against the wordmark's width: about as long as its top stroke. */
-private const val CAP_BRIM_TO_LOGO = 0.66f
+private const val CAP_BRIM_TO_LOGO = 0.36f
 /**
  * Where the brim's middle sits, as fractions of the mark: tipped as it is, its
  * low left corner overhangs the top stroke's left end, clear of the stroke
  * below, and its raised right end comes down onto the top stroke rather than
  * leaving a hollow under it.
  */
-private const val CAP_ANCHOR_X = 0.52f
+private const val CAP_ANCHOR_X = 0.22f
 private const val CAP_ANCHOR_Y = 0.21f
 /** Worn at a jaunty angle, tipped to the left. */
 private const val CAP_TILT = -18f
@@ -827,7 +815,7 @@ private const val CAP_TILT = -18f
 /** Home's section headings, big and bold as on Apple Music's Home. */
 @Composable
 private fun largeSectionTitleStyle(): TextStyle =
-    MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp)
+    astroHeading(22.sp, 29.sp)
 
 /**
  * Whether Home's section headings show the feed's subtitle line under them.
@@ -865,7 +853,7 @@ internal fun SectionHeader(
     val displaySubtitle = localizeShelfSubtitle(subtitle)
     Row(
         modifier = Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
+            .padding(horizontal = PAGE_GUTTER, vertical = 12.dp)
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1110,7 +1098,7 @@ internal fun Shelf(
         val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
         ShelfRow(
             contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(ShelfSpacing),
         ) {
             leadingCard?.let { card -> item(key = "leading") { card() } }
             items(shelf.items) { item ->
@@ -1163,8 +1151,8 @@ fun VideoShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(VIDEO_ASPECT)
-                .clip(RoundedCornerShape(12.dp))
-                .thumbnailBorder(RoundedCornerShape(12.dp))
+                .clip(ShelfArtworkShape)
+                .thumbnailBorder(ShelfArtworkShape)
                 .background(placeholderColor),
         ) {
             AsyncImage(
@@ -1223,7 +1211,7 @@ internal fun NewShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(ShelfArtworkShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
@@ -1275,7 +1263,7 @@ private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp)),
+            .clip(ShelfArtworkShape),
         contentAlignment = Alignment.Center,
     ) {
         MeshGradientBackground(
@@ -1317,7 +1305,7 @@ internal fun ShelfCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(ShelfArtworkShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     MeshGradientBackground(
@@ -1359,8 +1347,8 @@ internal fun ShelfCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .thumbnailBorder(RoundedCornerShape(12.dp))
+                        .clip(ShelfArtworkShape)
+                        .thumbnailBorder(ShelfArtworkShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     AsyncImage(

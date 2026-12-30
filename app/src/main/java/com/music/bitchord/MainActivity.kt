@@ -593,6 +593,8 @@ private fun BitChordApp(
      */
     windowHeight: Dp,
     appBackdrop: LayerBackdrop,
+    // Optional home-only action. An empty slot has no hit target, spacing or semantics.
+    beforeHomeProfile: (@Composable () -> Unit)? = null,
     viewModel: MainViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -4504,6 +4506,7 @@ private fun BitChordApp(
                                 // Not on a release page, whose pill already carries
                                 // three of its own controls — Apple Music leaves the
                                 // profile off its album pages too.
+                                if (homeHeadingVisible) beforeHomeProfile?.invoke()
                                 if (!isReleaseDetail) TopBarAccountButton(
                                     account = account,
                                     onClick = {
