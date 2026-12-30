@@ -1,6 +1,5 @@
 package com.music.bitchord.ui.components
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -8,12 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -168,6 +162,7 @@ fun FrostedTopBar(
     /** Source sampled by floating top-bar surfaces when liquid glass is off. */
     backButtonHazeState: HazeState? = null,
     trailingTitle: String? = null,
+    titleProgress: (() -> Float)? = null,
     onBack: (() -> Unit)? = null,
     refreshing: Boolean = false,
     // A lambda, not a value: the drag changes every frame, and reading it in
@@ -217,74 +212,30 @@ fun FrostedTopBar(
                 .windowInsetsPadding(stableStatusBarInsets())
                 .height(TopBarContentHeight),
         ) {
-            /* Temporarily hidden: keep the scrolling center-title implementation
-             * intact so it can be restored without rebuilding its transitions.
-             *
-            // Artwork pages keep their large in-page heading and never create a
-            // duplicate title in the status bar, including in accessibility.
-            if (!artworkPageChrome) {
-                AnimatedContent(
-                    targetState = trailingTitle,
-                    transitionSpec = {
-                        (fadeIn(animationSpec = tween(260)) + slideInHorizontally(animationSpec = tween(260)) { it / 3 }) togetherWith
-                            (fadeOut(animationSpec = tween(200)) + slideOutHorizontally(animationSpec = tween(200)) { -it / 3 })
-                    },
-                    label = "topBarTitleAnimation",
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        // Reserve room for whatever flanks the title — and reserve
-                        // the *same* room on both sides. Equal is the whole point:
-                        // the title is centered within this padded box, so an inset
-                        // that differs end to end moves it off the bar's centre by
-                        // half that difference. Reserving what each side actually
-                        // needs (96dp for the wordmark, 56dp for the actions) put
-                        // every root tab's title 20dp right of centre, which is
-                        // visible against a status bar clock that is not.
-                        .padding(horizontal = max(leadingInset(onBack != null), ActionsInset))
-                        .fillMaxWidth()
-                        .graphicsLayer { alpha = titleAlpha },
-                ) { trailing ->
-                    if (trailing != null) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = trailing,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.End,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+            // The large heading carries accessibility semantics until it leaves the viewport.
+            if (titleProgress != null || !artworkPageChrome) {
+                val visible by remember(titleProgress) {
+                    derivedStateOf { titleProgress == null || titleProgress() > 0.5f }
+                }
+                if (visible) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = max(leadingInset(onBack != null), ActionsInset) + 16.dp)
+                            .graphicsLayer {
+                                alpha = titleProgress?.let { headerProgress(it() - 0.5f, 0.5f) } ?: titleAlpha
+                                translationY = (1f - alpha) * 6.dp.toPx()
+                            },
+                    )
                 }
             }
-             */
             // On a pushed page the back affordance is always visible, since
             // there is no large in-list header to fall back on.
             if (onBack != null) {

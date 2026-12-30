@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -143,6 +144,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import com.music.bitchord.ui.components.LocalSettingsHeading
+import com.music.bitchord.ui.components.LargeSettingsHeading
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -483,6 +488,7 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .background(settingsPageColor())
             .verticalScroll(scrollState)
             .padding(contentPadding),
     ) {
@@ -2893,11 +2899,19 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
 
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(14.dp)
+@Composable
+internal fun settingsPageColor() =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF09090B) else Color(0xFFF2F2F7)
+
+@Composable
+private fun settingsCardColor() =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF1D1D21) else Color.White
+
+internal val GroupShape = RoundedCornerShape(22.dp)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
-internal val ICON_SIZE = 22.dp
-internal val ICON_GAP = 14.dp
+internal val ICON_SIZE = 30.dp
+internal val ICON_GAP = 12.dp
 
 /** Where a row's text starts — dividers are inset to match, as on iOS. */
 internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
@@ -3015,17 +3029,10 @@ private inline fun SearchableSettingsGroup(
  * the main page's "Settings", and every page opened from it.
  */
 @Composable
-internal fun SettingsPageTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.displayLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
-    )
-}
+internal fun SettingsPageTitle(text: String) = LargeSettingsHeading(text)
 
 /**
- * One inset card of rows, with an uppercase header above and an optional
+ * One inset card of rows, with a header above and an optional
  * plain-language [footer] below. Rows are separated by [RowDivider].
  */
 @Composable
@@ -3038,8 +3045,8 @@ internal fun SettingsGroup(
 ) {
     if (header != null) {
         Text(
-            text = header.uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
+            text = header,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 20.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
                 start = GROUP_INSET + 4.dp,
@@ -3056,7 +3063,7 @@ internal fun SettingsGroup(
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
             .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(if (LocalSettingsHeading.current != null) settingsCardColor() else MaterialTheme.colorScheme.surfaceVariant),
     ) {
         content()
     }
@@ -3120,6 +3127,28 @@ private fun SubtitleWithAction(
  * [iconContent] takes the glyph's place outright — the account row's avatar —
  * and wins over both.
  */
+/** Shared, theme-aware tile for rows, categories and slider controls. */
+@Composable
+private fun SettingsGlyph(icon: ImageVector?, painter: Painter? = null) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val tone = when (icon) {
+        SfIcons.Download, SfIcons.Dns, SfIcons.Language -> if (dark) Color(0xFF72C2FF) else Color(0xFF065CB7)
+        SfIcons.PlayCircle, SfIcons.Video -> if (dark) Color(0xFFFF90AD) else Color(0xFFAD1948)
+        SfIcons.Appearance, SfIcons.Performance -> if (dark) Color(0xFFB7A3FF) else Color(0xFF6332AE)
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    Box(
+        Modifier.size(ICON_SIZE).background(tone.copy(alpha = if (dark) 0.16f else 0.09f), RoundedCornerShape(9.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (painter != null) {
+            Icon(painter, contentDescription = null, tint = tone, modifier = Modifier.size(19.dp))
+        } else if (icon != null) {
+            Icon(icon, contentDescription = null, tint = tone, modifier = Modifier.size(19.dp))
+        }
+    }
+}
+
 @Composable
 internal fun SettingsRow(
     icon: ImageVector? = null,
@@ -3139,35 +3168,24 @@ internal fun SettingsRow(
             .fillMaxWidth()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 52.dp)
-            .padding(horizontal = ROW_INSET, vertical = 12.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = ROW_INSET, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconContent != null) {
             iconContent()
-        } else if (iconPainter != null) {
-            Icon(
-                painter = iconPainter,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
-        } else if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+        } else if (iconPainter != null || icon != null) {
+            SettingsGlyph(icon, iconPainter)
         }
         Spacer(Modifier.width(ICON_GAP))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 22.sp),
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f, fill = false),
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (badge != null) {
@@ -3193,6 +3211,8 @@ internal fun SettingsRow(
             if (value != null) {
                 Text(
                     text = value,
+                    modifier = Modifier.widthIn(max = 112.dp),
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -3320,12 +3340,7 @@ internal fun SliderRow(
     )
     Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 12.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+            SettingsGlyph(icon)
             Spacer(Modifier.width(ICON_GAP))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -3459,14 +3474,21 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
 @Composable
 private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
-    SettingsGroup {
-        SettingsCategory.entries.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
-            SettingsRow(
-                icon = category.icon,
-                title = stringResource(category.title),
-                onClick = { onOpen(category) },
-            )
+    val categories = SettingsCategory.entries
+    // Keep enum order and automatically include new categories added after Language.
+    val boundaries = listOf(0, SettingsCategory.APPEARANCE.ordinal, SettingsCategory.LOCAL_MUSIC.ordinal,
+        SettingsCategory.MISCELLANEOUS.ordinal, categories.size)
+    for ((start, end) in boundaries.zipWithNext()) {
+        SettingsGroup(topSpacing = 20.dp) {
+            for (index in start until end) {
+                val category = categories[index]
+                if (index > start) RowDivider()
+                SettingsRow(
+                    icon = category.icon,
+                    title = stringResource(category.title),
+                    onClick = { onOpen(category) },
+                )
+            }
         }
     }
 }
@@ -3489,6 +3511,7 @@ fun SettingsChoicePage(
     Column(
         modifier
             .fillMaxWidth()
+            .background(settingsPageColor())
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {

@@ -175,6 +175,8 @@ import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.ui.components.AccountProfileSelector
 import com.music.bitchord.ui.components.DacVolumeHud
 import com.music.bitchord.ui.components.DacVolumeKeys
+import com.music.bitchord.ui.components.LocalSettingsHeading
+import com.music.bitchord.ui.components.SettingsHeadingState
 import com.music.bitchord.ui.components.LocalPlayingBarsMotion
 import com.music.bitchord.ui.components.handleDacVolumeKey
 import com.music.bitchord.ui.components.VolumeHud
@@ -204,6 +206,7 @@ import com.music.bitchord.ui.screens.PartyServerEditor
 import com.music.bitchord.ui.screens.SignatureApiEditor
 import com.music.bitchord.ui.components.GlobalProxyEditorAlert
 import com.music.bitchord.ui.components.SourceProxyEditorAlert
+import com.music.bitchord.ui.screens.settingsPageColor
 import com.music.bitchord.ui.screens.SettingsScreen
 import com.music.bitchord.ui.screens.SourceEditorAlert
 import com.music.bitchord.ui.screens.SourcesScreen
@@ -3143,6 +3146,11 @@ private fun BitChordApp(
                     .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
             ) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
+                    val settingsHeading = remember(visibleEntry?.id) {
+                        if (route == AppRoute.Settings || route is AppRoute.SettingsSection ||
+                            route is AppRoute.SettingsChoice
+                        ) SettingsHeadingState() else null
+                    }
                     AnimatedContent(
                         // Whatever is on top of the back stack — see [AppNavigator].
                         targetState = when {
@@ -4069,7 +4077,12 @@ private fun BitChordApp(
                         // the background, or this page on its way out: each frame of
                         // them redraws the page under the glass, for nobody.
                         val barsMotion = artworkMotion && transition.targetState == EnterExitState.Visible
-                        CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
+                        CompositionLocalProvider(
+                            LocalPlayingBarsMotion provides barsMotion,
+                            LocalSettingsHeading provides settingsHeading.takeIf {
+                                (destination as? AppDestination.Route)?.entry?.id == visibleEntry?.id
+                            },
+                        ) {
                             if (destination is AppDestination.Tab) {
                                 pageContent()
                             } else {
@@ -4087,7 +4100,9 @@ private fun BitChordApp(
                             detail.type == BrowseType.PLAYLIST ||
                             detail.type == BrowseType.ARTIST) &&
                         !isLocalDetail
-                    val chromePageColor = if (isDetailVisible) {
+                    val chromePageColor = if (settingsHeading != null) {
+                        settingsPageColor()
+                    } else if (isDetailVisible) {
                         detailPalette.background
                     } else {
                         MaterialTheme.colorScheme.background
@@ -4145,6 +4160,7 @@ private fun BitChordApp(
                     }
 
                     FrostedTopBar(
+                        titleProgress = settingsHeading?.let { heading -> { heading.progress } },
                         title = when (route) {
                             AppRoute.Spotify -> stringResource(R.string.spotify)
                             AppRoute.Downloads -> stringResource(R.string.downloads)
